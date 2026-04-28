@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CV Maker by RRR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070f1d;--s1:#0c1a2e;--s2:#0f2040;
+  --border:rgba(74,158,255,.13);--border-hi:rgba(74,158,255,.3);
+  --accent:#4a9eff;--gold:#f0c040;--text:#c5dcf5;--muted:#5a7a9a;
+  --green:#00d48a;--red:#ff5252;--radius:12px;
+  /* CV theme colors (changeable) */
+  --cv-primary:#0a1d3e;
+  --cv-primary-text:#ffffff;
+  --cv-accent1:#f0c040;
+  --cv-accent2:#4a9eff;
+  --cv-accent3:#00d48a;
+  --cv-row-even:#f2f7ff;
+  --cv-ref-bg:#f7fbff;
+  --cv-body-text:#2c3e5a;
+  --cv-border-light:#dde7f5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── TOPBAR ── */
+.nav{
+  position:sticky;top:0;z-index:200;height:54px;
+  background:rgba(7,15,29,.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+}
+.nav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--accent) 70%,transparent);}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:'Cinzel',serif;font-size:17px;color:#fff;}
+.nav-icon{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--gold),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 12px rgba(74,158,255,.3);}
+.nav-brand em{color:var(--gold);font-style:normal;}
+.nav-actions{display:flex;align-items:center;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;border:none;
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.btn-save{background:rgba(0,212,138,.1);border:1px solid rgba(0,212,138,.28);color:var(--green);}
+.btn-save:hover{background:rgba(0,212,138,.2);transform:translateY(-1px);}
+.btn-pdf{background:linear-gradient(135deg,#1255be,#4a9eff);color:#fff;box-shadow:0 3px 12px rgba(74,158,255,.35);}
+.btn-pdf:hover{box-shadow:0 5px 18px rgba(74,158,255,.5);transform:translateY(-1px);}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:62px;right:18px;z-index:9999;padding:10px 20px;border-radius:9px;
+  font-size:12px;font-weight:700;opacity:0;transform:translateY(-8px) scale(.96);
+  transition:all .28s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:380px;}
+.toast.show{opacity:1;transform:translateY(0) scale(1);}
+.toast.ok{background:linear-gradient(135deg,#00d48a,#00b8a9);color:#021a0d;}
+.toast.err{background:linear-gradient(135deg,#ff5252,#c0392b);color:#fff;}
+
+/* ── MAIN ── */
+.main{max-width:900px;margin:0 auto;padding:28px 20px 80px;}
+
+/* ── SECTION CARD ── */
+.scard{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;transition:border-color .2s;}
+.scard:focus-within{border-color:var(--border-hi);}
+.scard-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;
+  background:var(--s2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;gap:12px;}
+.scard-left{display:flex;align-items:center;gap:10px;}
+.scard-icon{width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(240,192,64,.15),rgba(74,158,255,.15));
+  border:1px solid var(--border-hi);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.scard-title{font-size:13px;font-weight:700;color:#fff;}
+.scard-sub{font-size:10.5px;color:var(--muted);margin-top:1px;}
+.scard-arrow{color:var(--muted);font-size:11px;transition:transform .22s;flex-shrink:0;}
+.scard-arrow.open{transform:rotate(180deg);}
+.scard-body{padding:18px;display:none;}
+.scard-body.open{display:block;}
+
+/* ── FORM ── */
+.field{margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.flabel{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.3px;}
+.field input,.field textarea,.field select{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;
+  padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--accent);background:rgba(74,158,255,.05);box-shadow:0 0 0 3px rgba(74,158,255,.1);}
+.field input::placeholder,.field textarea::placeholder{color:rgba(90,122,154,.4);}
+.field textarea{resize:vertical;min-height:88px;line-height:1.65;}
+.field select option{background:#0c1a2e;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* Photo */
+.photo-zone{border:2px dashed var(--border-hi);border-radius:12px;padding:22px 14px;
+  text-align:center;cursor:pointer;transition:all .2s;background:rgba(74,158,255,.03);position:relative;overflow:hidden;}
+.photo-zone:hover{border-color:var(--accent);background:rgba(74,158,255,.07);}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.photo-img{width:82px;height:82px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);
+  display:none;margin:0 auto 10px;box-shadow:0 0 20px rgba(240,192,64,.25);}
+.photo-emoji{font-size:34px;line-height:1;margin-bottom:8px;}
+.photo-hint{font-size:11.5px;color:var(--muted);}
+.photo-hint b{color:var(--accent);}
+
+/* Academic */
+.acad-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:7px;
+  background:rgba(74,158,255,.06);border:1px solid var(--border);cursor:pointer;
+  margin-bottom:10px;transition:all .15s;font-size:12px;font-weight:600;color:var(--text);}
+.acad-toggle:hover{border-color:var(--border-hi);}
+.acad-toggle input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;}
+.acad-fields{display:none;padding:14px;background:rgba(74,158,255,.03);
+  border:1px solid var(--border);border-radius:9px;margin-bottom:10px;}
+.acad-fields.open{display:block;}
+
+/* Entry */
+.entry{background:rgba(255,255,255,.025);border:1px solid var(--border);
+  border-left:3px solid var(--gold);border-radius:10px;padding:14px;margin-bottom:10px;}
+.entry-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.entry-label{font-size:11.5px;color:var(--gold);font-weight:700;}
+.rm-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,82,82,.08);
+  border:1px solid rgba(255,82,82,.2);color:var(--red);padding:4px 10px;border-radius:6px;
+  font-size:10.5px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;}
+.rm-btn:hover{background:rgba(255,82,82,.18);}
+.add-btn{display:inline-flex;align-items:center;gap:5px;background:rgba(74,158,255,.08);
+  border:1px dashed var(--border-hi);color:var(--accent);padding:8px 14px;border-radius:8px;
+  font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:all .15s;margin-top:4px;width:100%;justify-content:center;}
+.add-btn:hover{background:rgba(74,158,255,.16);border-style:solid;}
+
+/* ════════════════════════════════
+   COLOR PALETTE SECTION
+════════════════════════════════ */
+.palette-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:10px;margin-bottom:16px;
+}
+.palette-item{
+  border:2px solid transparent;border-radius:10px;
+  padding:10px 8px;cursor:pointer;transition:all .2s;
+  text-align:center;background:rgba(255,255,255,.03);
+}
+.palette-item:hover{border-color:var(--border-hi);transform:translateY(-2px);}
+.palette-item.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,158,255,.18);}
+.palette-swatch{
+  height:32px;border-radius:6px;margin-bottom:7px;
+}
+.palette-name{font-size:10px;font-weight:700;color:var(--text);letter-spacing:.2px;}
+
+.custom-color-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:14px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border);border-radius:9px;
+}
+.color-pick-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-weight:600;}
+.color-pick-item input[type=color]{
+  width:32px;height:28px;border:1px solid var(--border);border-radius:5px;
+  background:none;cursor:pointer;padding:2px;
+}
+
+/* Divider */
+.sect-div{display:flex;align-items:center;gap:12px;margin:32px 0 20px;}
+.sect-div span{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;}
+.sect-div::before,.sect-div::after{content:'';flex:1;height:1px;}
+.sect-div::before{background:linear-gradient(90deg,var(--border),transparent);}
+.sect-div::after{background:linear-gradient(90deg,transparent,var(--border));}
+
+/* Preview wrapper */
+.preview-section{background:linear-gradient(140deg,#141d2e,#1c2840,#141d2e);
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.preview-toolbar{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);}
+.preview-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:2.5px;
+  text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.preview-label::before{content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 6px var(--green);}
+.preview-hint{font-size:10.5px;color:var(--muted);}
+.preview-inner{padding:24px;overflow-x:auto;display:flex;justify-content:center;}
+
+/* ════════════════════════════════
+   CV OUTPUT  — Times New Roman, white
+════════════════════════════════ */
+#cvOut{
+  background:#fff;
+  width:794px;
+  font-family:'Times New Roman',Times,serif;
+  color:#1a2030;
+  box-shadow:0 12px 50px rgba(0,0,0,.55);
+  flex-shrink:0;
+}
+
+/* CV Header */
+.cvh{
+  background:var(--cv-primary);
+  padding:26px 32px;display:flex;align-items:center;gap:22px;
+  position:relative;overflow:hidden;
+}
+.cvh-bar{
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--cv-accent1),var(--cv-accent2),var(--cv-accent3));
+}
+.cvh-orb{position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%);pointer-events:none;}
+#cvPhoto{width:100px;height:115px;border-radius:7px;object-fit:cover;
+  border:2px solid rgba(240,192,64,.5);box-shadow:0 6px 22px rgba(0,0,0,.5);
+  display:none;flex-shrink:0;position:relative;z-index:1;}
+.cvnb{flex:1;position:relative;z-index:1;}
+#cvName{font-family:'Times New Roman',Times,serif;font-size:28px;
+  color:var(--cv-primary-text);font-weight:700;line-height:1.1;}
+.cvdiv{width:52px;height:2px;background:var(--cv-accent1);margin:8px 0 10px;border-radius:1px;}
+.cvci{font-size:11.5px;color:#8aaac8;display:flex;align-items:center;gap:7px;margin-top:4px;}
+.cvci-d{width:16px;height:16px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:7.5px;}
+
+/* CV Body */
+.cvb{padding:4px 32px 32px;}
+
+/* PAGE BREAK CONTROL — entire section never breaks mid-way */
+.cvsec{
+  margin-top:18px;
+  page-break-inside:avoid;
+  break-inside:avoid;
+}
+.cvsec-h{
+  font-family:'Times New Roman',Times,serif;
+  font-size:10px;font-weight:700;color:var(--cv-primary);
+  letter-spacing:2px;text-transform:uppercase;
+  border-bottom:2px solid var(--cv-primary);
+  padding-bottom:5px;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+  page-break-after:avoid;break-after:avoid;
+}
+.cvsec-h::before{
+  content:'';width:14px;height:2px;
+  background:linear-gradient(90deg,var(--cv-accent1),var(--cv-accent2));
+  display:inline-block;flex-shrink:0;border-radius:1px;
+}
+.cvobj{
+  font-family:'Times New Roman',Times,serif;
+  font-size:12px;color:var(--cv-body-text);line-height:1.85;text-align:justify;
+  page-break-inside:avoid;break-inside:avoid;
+}
+/* Tables — keep header with rows */
+.cvtbl{
+  width:100%;border-collapse:collapse;font-size:11px;
+  page-break-inside:auto;
+}
+.cvtbl thead{display:table-header-group;}
+.cvtbl tr{page-break-inside:avoid;break-inside:avoid;}
+.cvtbl th{
+  background:var(--cv-primary);color:var(--cv-primary-text);
+  padding:7px 10px;text-align:center;
+  font-family:'Times New Roman',Times,serif;
+  font-weight:700;font-size:9px;letter-spacing:.8px;text-transform:uppercase;
+}
+.cvtbl td{
+  padding:6px 10px;text-align:center;
+  border:1px solid var(--cv-border-light);
+  color:var(--cv-body-text);font-size:11px;
+  font-family:'Times New Roman',Times,serif;
+}
+.cvtbl tr:nth-child(even) td{background:var(--cv-row-even);}
+
+/* Personal grid — keep pairs together */
+.cvpg{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;
+  page-break-inside:avoid;break-inside:avoid;
+}
+.cvpi{font-size:11.5px;color:var(--cv-body-text);display:flex;gap:5px;align-items:flex-start;
+  font-family:'Times New Roman',Times,serif;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvplbl{color:var(--cv-primary);font-weight:700;min-width:130px;font-size:11px;flex-shrink:0;}
+
+/* Reference cards */
+.cvrefs{display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvrcard{
+  border:1px solid var(--cv-border-light);border-left:3px solid var(--cv-primary);
+  border-radius:5px;padding:10px 13px;background:var(--cv-ref-bg);
+  page-break-inside:avoid;break-inside:avoid;
+}
+.cvrname{font-weight:700;font-size:12px;color:var(--cv-primary);
+  font-family:'Times New Roman',Times,serif;}
+.cvrdet{font-size:10.5px;color:#4a5e78;margin-top:3px;
+  font-family:'Times New Roman',Times,serif;}
+.cvhide{display:none!important;}
+
+@media(max-width:860px){
+  .preview-inner{padding:12px;}
+  #cvOut{width:100%;min-width:320px;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-icon">📄</div>
+    CV <em>Maker</em> Pro
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-save" onclick="doSave()">💾 ডেটা সেভ করুন</button>
+    <button class="btn btn-pdf"  onclick="doPrint()">🖨 PDF ডাউনলোড</button>
+  </div>
+</nav>
+
+<div class="main">
+
+<div class="scard" id="sc_basic">
+  <div class="scard-hdr" onclick="toggle('sc_basic')">
+    <div class="scard-left">
+      <div class="scard-icon">👤</div>
+      <div><div class="scard-title">ব্যক্তিগত তথ্য ও ছবি</div><div class="scard-sub">নাম, ঠিকানা, মোবাইল, ইমেইল</div></div>
+    </div>
+    <span class="scard-arrow open" id="arr_sc_basic">▼</span>
+  </div>
+  <div class="scard-body open" id="body_sc_basic">
+    <div class="field" style="margin-bottom:16px;">
+      <label class="flabel">প্রোফাইল ছবি</label>
+      <div class="photo-zone">
+        <input type="file" accept="image/*" id="photoFile" onchange="onPhoto(event)">
+        <img class="photo-img" id="photoPreview" alt="">
+        <div class="photo-emoji" id="photoEmoji">📷</div>
+        <div class="photo-hint">ক্লিক করে ছবি আপলোড করুন<br><b>JPG, PNG সাপোর্টেড</b></div>
+      </div>
+    </div>
+    <div class="field"><label class="flabel">পূর্ণ নাম</label>
+      <input type="text" id="iName" placeholder="Rezwanur Rahman Rakib" oninput="uName()"></div>
+    <div class="field"><label class="flabel">ঠিকানা</label>
+      <input type="text" id="iAddr" placeholder="City, Village, District | House No. ** | Road No:" oninput="uAddr()"></div>
+    <div class="g2">
+      <div class="field"><label class="flabel">মোবাইল নম্বর</label>
+        <input type="text" id="iMob" placeholder="+880-1.........." oninput="uMob()"></div>
+      <div class="field"><label class="flabel">ইমেইল</label>
+        <input type="text" id="iEmail" placeholder="example@gmail.com" oninput="uEmail()"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scard" id="sc_obj">
+  <div class="scard-hdr" onclick="toggle('sc_obj')">
+    <div class="scard-left">
+      <div class="scard-icon">🎯</div>
+      <div><div class="scard-title">Career Objective</div><div class="scard-sub">আপনার লক্ষ্য ও উদ্দেশ্য</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_obj">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_obj">
+    <div class="field"><label class="flabel">Career Objective লিখুন বা পেস্ট করুন</label>
+      <textarea id="iObj" placeholder="To build a successful career by applying my academic knowledge and skills in a professional environment..." oninput="uObj()"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="scard" id="sc_acad">
+  <div class="scard-hdr" onclick="toggle('sc_acad')">
+    <div class="scard-left">
+      <div class="scard-icon">🎓</div>
+      <div><div class="scard-title">Academic Qualification</div><div class="scard-sub">SSC, HSC, Graduation, Masters</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_acad">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_acad">
+    <label class="acad-toggle"><input type="checkbox" id="chkSSC" onchange="tglAcad('SSC')"> SSC — মাধ্যমিক</label>
+    <div class="acad-fields" id="fSSC">
+      <div class="g2">
+        <div class="field"><label class="flabel">Group/Major</label><input id="ssc_major" placeholder="Science" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Institute</label><input id="ssc_inst" placeholder="School Name" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Result</label><input id="ssc_res" placeholder="First Division, GPA: 5.00" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Passing Year</label><input id="ssc_yr" placeholder="2017" oninput="rAcad()"></div>
+      </div>
+    </div>
+    <label class="acad-toggle"><input type="checkbox" id="chkHSC" onchange="tglAcad('HSC')"> HSC — উচ্চ মাধ্যমিক</label>
+    <div class="acad-fields" id="fHSC">
+      <div class="g2">
+        <div class="field"><label class="flabel">Group/Major</label><input id="hsc_major" placeholder="Business Studies" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Institute</label><input id="hsc_inst" placeholder="College Name" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Result</label><input id="hsc_res" placeholder="First Division, GPA: 5.00" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Passing Year</label><input id="hsc_yr" placeholder="2019" oninput="rAcad()"></div>
+      </div>
+    </div>
+    <label class="acad-toggle"><input type="checkbox" id="chkUG" onchange="tglAcad('UG')"> Under Graduation — BBA / BSS / BSc / BA</label>
+    <div class="acad-fields" id="fUG">
+      <div class="g2">
+        <div class="field"><label class="flabel">Degree</label><input id="ug_deg" placeholder="BBA" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Major</label><input id="ug_major" placeholder="Accounting" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Institute</label><input id="ug_inst" placeholder="National University, Bangladesh" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Passing Year</label><input id="ug_yr" placeholder="2025" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Result</label><input id="ug_res" placeholder="First Class, CGPA: 4.00" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Duration</label><input id="ug_dur" placeholder="4 years" oninput="rAcad()"></div>
+      </div>
+    </div>
+    <label class="acad-toggle"><input type="checkbox" id="chkMS" onchange="tglAcad('MS')"> Masters — MBA / MSS / MSc / MA</label>
+    <div class="acad-fields" id="fMS">
+      <div class="g2">
+        <div class="field"><label class="flabel">Degree</label><input id="ms_deg" placeholder="MBA" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Major</label><input id="ms_major" placeholder="Finance" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Institute</label><input id="ms_inst" placeholder="University Name" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Passing Year</label><input id="ms_yr" placeholder="2027" oninput="rAcad()"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label class="flabel">Result</label><input id="ms_res" placeholder="CGPA: 3.50" oninput="rAcad()"></div>
+        <div class="field"><label class="flabel">Duration</label><input id="ms_dur" placeholder="2 years" oninput="rAcad()"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="scard" id="sc_train">
+  <div class="scard-hdr" onclick="toggle('sc_train')">
+    <div class="scard-left">
+      <div class="scard-icon">📚</div>
+      <div><div class="scard-title">Training Summary</div><div class="scard-sub">প্রশিক্ষণ ও কোর্স</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_train">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_train">
+    <div id="trainList"></div>
+    <button class="add-btn" onclick="addTrain()">＋ Training যোগ করুন</button>
+  </div>
+</div>
+
+<div class="scard" id="sc_exp">
+  <div class="scard-hdr" onclick="toggle('sc_exp')">
+    <div class="scard-left">
+      <div class="scard-icon">💼</div>
+      <div><div class="scard-title">Experience</div><div class="scard-sub">কর্ম অভিজ্ঞতা</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_exp">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_exp">
+    <div id="expList"></div>
+    <button class="add-btn" onclick="addExp()">＋ Experience যোগ করুন</button>
+  </div>
+</div>
+
+<div class="scard" id="sc_lang">
+  <div class="scard-hdr" onclick="toggle('sc_lang')">
+    <div class="scard-left">
+      <div class="scard-icon">🗣</div>
+      <div><div class="scard-title">Language Proficiency</div><div class="scard-sub">ভাষা দক্ষতা</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_lang">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_lang">
+    <div id="langList"></div>
+    <button class="add-btn" onclick="addLang()">＋ Language যোগ করুন</button>
+  </div>
+</div>
+
+<div class="scard" id="sc_pers">
+  <div class="scard-hdr" onclick="toggle('sc_pers')">
+    <div class="scard-left">
+      <div class="scard-icon">🪪</div>
+      <div><div class="scard-title">Personal Details</div><div class="scard-sub">ব্যক্তিগত বিস্তারিত তথ্য</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_pers">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_pers">
+    <div class="g2">
+      <div class="field"><label class="flabel">পিতার নাম</label><input id="p_father" placeholder="Father's Name" oninput="rPersonal()"></div>
+      <div class="field"><label class="flabel">মাতার নাম</label><input id="p_mother" placeholder="Mother's Name" oninput="rPersonal()"></div>
+    </div>
+    <div class="g3">
+      <div class="field"><label class="flabel">জন্ম তারিখ</label><input id="p_dob" placeholder="1 Jan 2002" oninput="rPersonal()"></div>
+      <div class="field"><label class="flabel">লিঙ্গ</label>
+        <select id="p_gender" onchange="rPersonal()"><option value="">নির্বাচন করুন</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="field"><label class="flabel">বৈবাহিক অবস্থা</label>
+        <select id="p_marital" onchange="rPersonal()"><option value="">নির্বাচন করুন</option><option>Unmarried</option><option>Married</option><option>Divorced</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="flabel">জাতীয়তা</label><input id="p_nat" placeholder="Bangladeshi" oninput="rPersonal()"></div>
+      <div class="field"><label class="flabel">ধর্ম</label><input id="p_rel" placeholder="Islam" oninput="rPersonal()"></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="flabel">NID নম্বর</label><input id="p_nid" placeholder="NID Number" oninput="rPersonal()"></div>
+      <div class="field"><label class="flabel">পাসপোর্ট নম্বর</label><input id="p_pass" placeholder="Passport Number" oninput="rPersonal()"></div>
+    </div>
+    <div class="field"><label class="flabel">স্থায়ী ঠিকানা</label><input id="p_paddr" placeholder="Village, District, Country" oninput="rPersonal()"></div>
+    <div class="field"><label class="flabel">রক্তের গ্রুপ</label><input id="p_blood" placeholder="A+" style="max-width:160px;" oninput="rPersonal()"></div>
+  </div>
+</div>
+
+<div class="scard" id="sc_ref">
+  <div class="scard-hdr" onclick="toggle('sc_ref')">
+    <div class="scard-left">
+      <div class="scard-icon">🤝</div>
+      <div><div class="scard-title">Reference</div><div class="scard-sub">রেফারেন্স ব্যক্তির তথ্য</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_ref">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_ref">
+    <div id="refList"></div>
+    <button class="add-btn" onclick="addRef()">＋ Reference যোগ করুন</button>
+  </div>
+</div>
+
+<div class="scard" id="sc_color">
+  <div class="scard-hdr" onclick="toggle('sc_color')">
+    <div class="scard-left">
+      <div class="scard-icon">🎨</div>
+      <div><div class="scard-title">CV Color Theme</div><div class="scard-sub">পছন্দের রঙ সিলেক্ট করুন</div></div>
+    </div>
+    <span class="scard-arrow" id="arr_sc_color">▼</span>
+  </div>
+  <div class="scard-body" id="body_sc_color">
+    <div class="palette-grid" id="paletteGrid"></div>
+    <div style="font-size:10.5px;color:var(--muted);margin-bottom:10px;font-weight:600;">🎨 নিজের রঙ কাস্টমাইজ করুন</div>
+    <div class="custom-color-row">
+      <div class="color-pick-item">
+        <input type="color" id="cpPrimary" value="#0a1d3e" oninput="applyCustom()">
+        <span>Header Background</span>
+      </div>
+      <div class="color-pick-item">
+        <input type="color" id="cpAccent1" value="#f0c040" oninput="applyCustom()">
+        <span>Accent 1 (Gold Bar)</span>
+      </div>
+      <div class="color-pick-item">
+        <input type="color" id="cpAccent2" value="#4a9eff" oninput="applyCustom()">
+        <span>Accent 2 (Blue)</span>
+      </div>
+      <div class="color-pick-item">
+        <input type="color" id="cpRowEven" value="#f2f7ff" oninput="applyCustom()">
+        <span>Table Row (Even)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sect-div"><span>📄 CV প্রিভিউ</span></div>
+<div class="preview-section">
+  <div class="preview-toolbar">
+    <div class="preview-label">লাইভ প্রিভিউ</div>
+    <div class="preview-hint">উপরে তথ্য দিলে এখানে আপডেট হবে</div>
+  </div>
+  <div class="preview-inner">
+    <div id="cvOut">
+
+      <div class="cvh">
+        <div class="cvh-bar"></div>
+        <div class="cvh-orb"></div>
+        <img id="cvPhoto" alt="Photo">
+        <div class="cvnb">
+          <div id="cvName" style="font-family:'Times New Roman',Times,serif;font-size:28px;color:#fff;font-weight:700;line-height:1.1;">আপনার নাম লিখুন</div>
+          <div class="cvdiv"></div>
+          <div class="cvci cvhide" id="ciAddr"><div class="cvci-d">📍</div><span id="cvAddr"></span></div>
+          <div class="cvci cvhide" id="ciMob"><div class="cvci-d">📱</div><span id="cvMob"></span></div>
+          <div class="cvci cvhide" id="ciEmail"><div class="cvci-d">✉</div><span id="cvEmail"></span></div>
+        </div>
+      </div>
+
+      <div class="cvb">
+        <div class="cvsec cvhide" id="secObj">
+          <div class="cvsec-h">Career Objective</div>
+          <div class="cvobj" id="cvObj"></div>
+        </div>
+        <div class="cvsec cvhide" id="secAcad">
+          <div class="cvsec-h">Academic Qualification</div>
+          <table class="cvtbl">
+            <thead><tr><th>Exam Title</th><th>Group/Major</th><th>Institute</th><th>Result</th><th>Pas. Year</th><th>Duration</th></tr></thead>
+            <tbody id="cvAcadBody"></tbody>
+          </table>
+        </div>
+        <div class="cvsec cvhide" id="secTrain">
+          <div class="cvsec-h">Training Summary</div>
+          <table class="cvtbl">
+            <thead><tr><th>Training Title</th><th>Topic</th><th>Institute</th><th>Country</th><th>Location</th><th>Year</th><th>Duration</th></tr></thead>
+            <tbody id="cvTrainBody"></tbody>
+          </table>
+        </div>
+        <div class="cvsec cvhide" id="secExp">
+          <div class="cvsec-h">Experience</div>
+          <table class="cvtbl">
+            <thead><tr><th>Position</th><th>Project</th><th>Organization</th><th>Duration</th></tr></thead>
+            <tbody id="cvExpBody"></tbody>
+          </table>
+        </div>
+        <div class="cvsec cvhide" id="secLang">
+          <div class="cvsec-h">Language Proficiency</div>
+          <table class="cvtbl">
+            <thead><tr><th>Language</th><th>Reading</th><th>Writing</th><th>Speaking</th></tr></thead>
+            <tbody id="cvLangBody"></tbody>
+          </table>
+        </div>
+        <div class="cvsec cvhide" id="secPersonal">
+          <div class="cvsec-h">Personal Details</div>
+          <div class="cvpg" id="cvPersonalGrid"></div>
+        </div>
+        <div class="cvsec cvhide" id="secRef">
+          <div class="cvsec-h">Reference</div>
+          <div class="cvrefs" id="cvRefGrid"></div>
+        </div>
+      </div></div></div>
+</div>
+
+</div><script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDmsw_0M_UHYIQEqxos-6AbQl0Ppq2QWrk",
+    authDomain: "cvmakerpro-2511a.firebaseapp.com",
+    databaseURL: "https://cvmakerpro-2511a-default-rtdb.firebaseio.com",
+    projectId: "cvmakerpro-2511a",
+    storageBucket: "cvmakerpro-2511a.firebasestorage.app",
+    messagingSenderId: "450564711726",
+    appId: "1:450564711726:web:0b3ea55ed8b060966986bf",
+    measurementId: "G-GQKJSJV4B2"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
+<script>
+const g   = id => document.getElementById(id);
+const v   = id => (g(id)?.value || '').trim();
+const esc = s  => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const show = (id, on) => g(id).classList.toggle('cvhide', !on);
+
+let photoB64 = '';
+let trains = [], exps = [], langs = [], refs = [];
+let acadOn = { SSC:false, HSC:false, UG:false, MS:false };
+
+/* ── Accordion ── */
+function toggle(id) {
+  const body  = g('body_' + id);
+  const arrow = g('arr_' + id);
+  const open  = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+/* ── Photo ── */
+function onPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 5*1024*1024) { toast('ছবির সাইজ ৫MB এর বেশি হবে না', 'err'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    photoB64 = ev.target.result;
+    g('photoPreview').src = photoB64; g('photoPreview').style.display = 'block';
+    g('photoEmoji').style.display = 'none';
+    g('cvPhoto').src = photoB64; g('cvPhoto').style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+/* ── Basic ── */
+function uName()  { g('cvName').textContent  = v('iName')  || 'আপনার নাম লিখুন'; }
+function uAddr()  { const x=v('iAddr');  g('cvAddr').textContent=x;  show('ciAddr',!!x); }
+function uMob()   { const x=v('iMob');   g('cvMob').textContent=x;   show('ciMob', !!x); }
+function uEmail() { const x=v('iEmail'); g('cvEmail').textContent=x; show('ciEmail',!!x); }
+function uObj()   { const x=v('iObj');   g('cvObj').textContent=x;   show('secObj', !!x); }
+
+/* ── Academic ── */
+function tglAcad(k) {
+  acadOn[k] = g('chk'+k).checked;
+  g('f'+k).classList.toggle('open', acadOn[k]);
+  rAcad();
+}
+function rAcad() {
+  const rows = [];
+  if(acadOn.UG)  rows.push([v('ug_deg')||'Under Graduation',v('ug_major'),v('ug_inst'),v('ug_res'),v('ug_yr'),v('ug_dur')]);
+  if(acadOn.HSC) rows.push(['HSC',v('hsc_major'),v('hsc_inst'),v('hsc_res'),v('hsc_yr'),'–']);
+  if(acadOn.SSC) rows.push(['SSC',v('ssc_major'),v('ssc_inst'),v('ssc_res'),v('ssc_yr'),'–']);
+  if(acadOn.MS)  rows.push([v('ms_deg')||'Masters',v('ms_major'),v('ms_inst'),v('ms_res'),v('ms_yr'),v('ms_dur')]);
+  g('cvAcadBody').innerHTML = rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  show('secAcad', rows.length > 0);
+}
+
+/* ── Personal ── */
+function rPersonal() {
+  const rows = [
+    ["Father's Name",v('p_father')],["Mother's Name",v('p_mother')],
+    ['Date of Birth',v('p_dob')],['Gender',v('p_gender')],
+    ['Marital Status',v('p_marital')],['Nationality',v('p_nat')],
+    ['Religion',v('p_rel')],['NID No.',v('p_nid')],
+    ['Passport No.',v('p_pass')],['Permanent Address',v('p_paddr')],
+    ['Blood Group',v('p_blood')]
+  ];
+  const html = rows.filter(([,val])=>val)
+    .map(([l,val])=>`<div class="cvpi"><span class="cvplbl">${esc(l)}</span><span>: ${esc(val)}</span></div>`)
+    .join('');
+  g('cvPersonalGrid').innerHTML = html;
+  show('secPersonal', !!html);
+}
+
+/* ── Training ── */
+function addTrain(d={}) {
+  const id = d.id||Date.now(); trains.push(id);
+  const el = document.createElement('div');
+  el.className='entry'; el.id='tr_'+id;
+  el.innerHTML=`
+    <div class="entry-top"><span class="entry-label">📚 Training</span><button class="rm-btn" onclick="rmTrain(${id})">✕ মুছুন</button></div>
+    <div class="field"><label class="flabel">Training Title</label><input id="tr_title_${id}" placeholder="Urban Community Volunteer Training" value="${esc(d.title||'')}" oninput="rTrain()"></div>
+    <div class="g3">
+      <div class="field"><label class="flabel">Topic</label><input id="tr_topic_${id}" placeholder="Topic" value="${esc(d.topic||'')}" oninput="rTrain()"></div>
+      <div class="field"><label class="flabel">Institute</label><input id="tr_inst_${id}" placeholder="Institute" value="${esc(d.inst||'')}" oninput="rTrain()"></div>
+      <div class="field"><label class="flabel">Country</label><input id="tr_country_${id}" placeholder="Bangladesh" value="${esc(d.country||'')}" oninput="rTrain()"></div>
+    </div>
+    <div class="g3">
+      <div class="field"><label class="flabel">Location</label><input id="tr_loc_${id}" placeholder="Rangpur" value="${esc(d.loc||'')}" oninput="rTrain()"></div>
+      <div class="field"><label class="flabel">Year</label><input id="tr_yr_${id}" placeholder="2023" value="${esc(d.yr||'')}" oninput="rTrain()"></div>
+      <div class="field"><label class="flabel">Duration</label><input id="tr_dur_${id}" placeholder="5 days" value="${esc(d.dur||'')}" oninput="rTrain()"></div>
+    </div>`;
+  g('trainList').appendChild(el); rTrain();
+}
+function rmTrain(id){ trains=trains.filter(x=>x!==id); g('tr_'+id).remove(); rTrain(); }
+function rTrain(){
+  g('cvTrainBody').innerHTML=trains.map(id=>`<tr>${[v('tr_title_'+id),v('tr_topic_'+id),v('tr_inst_'+id),v('tr_country_'+id),v('tr_loc_'+id),v('tr_yr_'+id),v('tr_dur_'+id)].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  show('secTrain', trains.length>0);
+}
+
+/* ── Experience ── */
+function addExp(d={}) {
+  const id=d.id||Date.now(); exps.push(id);
+  const el=document.createElement('div'); el.className='entry'; el.id='ex_'+id;
+  el.innerHTML=`
+    <div class="entry-top"><span class="entry-label">💼 Experience</span><button class="rm-btn" onclick="rmExp(${id})">✕ মুছুন</button></div>
+    <div class="g2">
+      <div class="field"><label class="flabel">Position</label><input id="ex_pos_${id}" placeholder="Enumerator" value="${esc(d.pos||'')}" oninput="rExp()"></div>
+      <div class="field"><label class="flabel">Project</label><input id="ex_proj_${id}" placeholder="National Population and Housing Census 2023" value="${esc(d.proj||'')}" oninput="rExp()"></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="flabel">Organization</label><input id="ex_org_${id}" placeholder="Bangladesh Bureau of Statistics (BBS)" value="${esc(d.org||'')}" oninput="rExp()"></div>
+      <div class="field"><label class="flabel">Duration</label><input id="ex_dur_${id}" placeholder="10 days" value="${esc(d.dur||'')}" oninput="rExp()"></div>
+    </div>`;
+  g('expList').appendChild(el); rExp();
+}
+function rmExp(id){ exps=exps.filter(x=>x!==id); g('ex_'+id).remove(); rExp(); }
+function rExp(){
+  g('cvExpBody').innerHTML=exps.map(id=>`<tr>${[v('ex_pos_'+id),v('ex_proj_'+id),v('ex_org_'+id),v('ex_dur_'+id)].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  show('secExp', exps.length>0);
+}
+
+/* ── Language ── */
+function addLang(d={}) {
+  const id=d.id||Date.now(); langs.push(id);
+  const opt=sel=>['High','Medium','Low'].map(o=>`<option${o===(sel||'High')?' selected':''}>${o}</option>`).join('');
+  const el=document.createElement('div'); el.className='entry'; el.id='ln_'+id;
+  el.innerHTML=`
+    <div class="entry-top"><span class="entry-label">🗣 Language</span><button class="rm-btn" onclick="rmLang(${id})">✕ মুছুন</button></div>
+    <div class="g2">
+      <div class="field"><label class="flabel">Language</label><input id="ln_lang_${id}" placeholder="Bengali" value="${esc(d.lang||'')}" oninput="rLang()"></div>
+      <div class="field"><label class="flabel">Reading</label><select id="ln_read_${id}" onchange="rLang()">${opt(d.read)}</select></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="flabel">Writing</label><select id="ln_write_${id}" onchange="rLang()">${opt(d.write)}</select></div>
+      <div class="field"><label class="flabel">Speaking</label><select id="ln_speak_${id}" onchange="rLang()">${opt(d.speak)}</select></div>
+    </div>`;
+  g('langList').appendChild(el); rLang();
+}
+function rmLang(id){ langs=langs.filter(x=>x!==id); g('ln_'+id).remove(); rLang(); }
+function rLang(){
+  g('cvLangBody').innerHTML=langs.map(id=>`<tr>${[v('ln_lang_'+id),g('ln_read_'+id)?.value||'',g('ln_write_'+id)?.value||'',g('ln_speak_'+id)?.value||''].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  show('secLang', langs.length>0);
+}
+
+/* ── Reference ── */
+function addRef(d={}) {
+  const id=d.id||Date.now(); refs.push(id);
+  const el=document.createElement('div'); el.className='entry'; el.id='rf_'+id;
+  el.innerHTML=`
+    <div class="entry-top"><span class="entry-label">🤝 Reference</span><button class="rm-btn" onclick="rmRef(${id})">✕ মুছুন</button></div>
+    <div class="field"><label class="flabel">নাম</label><input id="rf_name_${id}" placeholder="Name" value="${esc(d.name||'')}" oninput="rRef()"></div>
+    <div class="g2">
+      <div class="field"><label class="flabel">সম্পর্ক</label><input id="rf_rel_${id}" placeholder="Relative" value="${esc(d.rel||'')}" oninput="rRef()"></div>
+      <div class="field"><label class="flabel">Designation</label><input id="rf_desig_${id}" placeholder="Designation" value="${esc(d.desig||'')}" oninput="rRef()"></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="flabel">Organization</label><input id="rf_org_${id}" placeholder="Organisation" value="${esc(d.org||'')}" oninput="rRef()"></div>
+      <div class="field"><label class="flabel">মোবাইল</label><input id="rf_mob_${id}" placeholder="+880..." value="${esc(d.mob||'')}" oninput="rRef()"></div>
+    </div>
+    <div class="field"><label class="flabel">ঠিকানা</label><input id="rf_addr_${id}" placeholder="Address" value="${esc(d.addr||'')}" oninput="rRef()"></div>`;
+  g('refList').appendChild(el); rRef();
+}
+function rmRef(id){ refs=refs.filter(x=>x!==id); g('rf_'+id).remove(); rRef(); }
+function rRef(){
+  g('cvRefGrid').innerHTML=refs.map(id=>{
+    const n=v('rf_name_'+id),rel=v('rf_rel_'+id),des=v('rf_desig_'+id),
+          org=v('rf_org_'+id),mob=v('rf_mob_'+id),addr=v('rf_addr_'+id);
+    return `<div class="cvrcard">
+      <div class="cvrname">${esc(n)||'—'}</div>
+      ${rel?`<div class="cvrdet"><b>Relation:</b> ${esc(rel)}</div>`:''}
+      ${org?`<div class="cvrdet"><b>Organization:</b> ${esc(org)}</div>`:''}
+      ${des?`<div class="cvrdet"><b>Designation:</b> ${esc(des)}</div>`:''}
+      ${mob?`<div class="cvrdet"><b>Mobile:</b> ${esc(mob)}</div>`:''}
+      ${addr?`<div class="cvrdet"><b>Address:</b> ${esc(addr)}</div>`:''}
+    </div>`;
+  }).join('');
+  show('secRef', refs.length>0);
+}
+
+/* ════════════════════════════
+   COLOR PALETTE
+════════════════════════════ */
+const PALETTES = [
+  { name:'Navy Blue',    primary:'#0a1d3e', a1:'#f0c040', a2:'#4a9eff', a3:'#00d48a', even:'#f2f7ff', ref:'#f7fbff', body:'#2c3e5a', bdr:'#dde7f5' },
+  { name:'Forest Green', primary:'#0d2e1a', a1:'#f0c040', a2:'#27ae60', a3:'#1abc9c', even:'#f0fff4', ref:'#f4fff8', body:'#1a3a26', bdr:'#c3e6cb' },
+  { name:'Deep Red',     primary:'#2d0a0a', a1:'#f0c040', a2:'#e74c3c', a3:'#ff7675', even:'#fff5f5', ref:'#fff8f8', body:'#3a1010', bdr:'#f5c6cb' },
+  { name:'Royal Purple', primary:'#1e0a3c', a1:'#f0c040', a2:'#9b59b6', a3:'#a29bfe', even:'#faf5ff', ref:'#fdf8ff', body:'#2c1a3e', bdr:'#d7c8f0' },
+  { name:'Teal Ocean',   primary:'#0a2e2e', a1:'#f0c040', a2:'#00bcd4', a3:'#26c6da', even:'#e0f7fa', ref:'#e8fcfd', body:'#1a3a3a', bdr:'#b2ebf2' },
+  { name:'Midnight',     primary:'#111827', a1:'#f59e0b', a2:'#6366f1', a3:'#10b981', even:'#f9fafb', ref:'#f8faff', body:'#374151', bdr:'#e5e7eb' },
+  { name:'Maroon Gold',  primary:'#4a0e0e', a1:'#d4a017', a2:'#c0392b', a3:'#e67e22', even:'#fdf6ec', ref:'#fdf9f3', body:'#3a1a0a', bdr:'#f0d9b5' },
+  { name:'Slate Gray',   primary:'#1e2a3a', a1:'#64748b', a2:'#94a3b8', a3:'#cbd5e1', even:'#f8fafc', ref:'#f1f5f9', body:'#334155', bdr:'#e2e8f0' },
+];
+
+let activePalette = 0;
+
+function buildPalette() {
+  const grid = g('paletteGrid');
+  PALETTES.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'palette-item' + (i===0?' active':'');
+    item.id = 'pal_'+i;
+    item.onclick = () => applyPalette(i);
+    item.innerHTML = `
+      <div class="palette-swatch" style="background:linear-gradient(135deg,${p.primary} 50%,${p.a1} 50%)"></div>
+      <div class="palette-name">${p.name}</div>`;
+    grid.appendChild(item);
+  });
+}
+
+function applyPalette(i) {
+  activePalette = i;
+  // deselect all
+  PALETTES.forEach((_,j) => g('pal_'+j)?.classList.remove('active'));
+  g('pal_'+i)?.classList.add('active');
+  const p = PALETTES[i];
+  setCVColors(p.primary,'#ffffff',p.a1,p.a2,p.a3,p.even,p.ref,p.body,p.bdr);
+  // sync custom pickers
+  g('cpPrimary').value = p.primary;
+  g('cpAccent1').value = p.a1;
+  g('cpAccent2').value = p.a2;
+  g('cpRowEven').value = p.even;
+}
+
+function applyCustom() {
+  // deselect presets when user customizes
+  PALETTES.forEach((_,j) => g('pal_'+j)?.classList.remove('active'));
+  const pr = g('cpPrimary').value;
+  const a1 = g('cpAccent1').value;
+  const a2 = g('cpAccent2').value;
+  const re = g('cpRowEven').value;
+  setCVColors(pr,'#ffffff',a1,a2,'#00d48a',re,'#f7fbff','#2c3e5a','#dde7f5');
+}
+
+function setCVColors(primary,primaryText,a1,a2,a3,even,ref,body,bdr) {
+  const r = document.documentElement.style;
+  r.setProperty('--cv-primary',      primary);
+  r.setProperty('--cv-primary-text', primaryText);
+  r.setProperty('--cv-accent1',      a1);
+  r.setProperty('--cv-accent2',      a2);
+  r.setProperty('--cv-accent3',      a3);
+  r.setProperty('--cv-row-even',     even);
+  r.setProperty('--cv-ref-bg',       ref);
+  r.setProperty('--cv-body-text',    body);
+  r.setProperty('--cv-border-light', bdr);
+}
+
+/* ════════════════════════════
+   SAVE
+════════════════════════════ */
+function collectAll() {
+  return {
+    _v:7, photo:photoB64, acadOn,
+    basic:{ name:v('iName'),addr:v('iAddr'),mob:v('iMob'),email:v('iEmail'),obj:v('iObj') },
+    acad:{
+      SSC:{major:v('ssc_major'),inst:v('ssc_inst'),res:v('ssc_res'),yr:v('ssc_yr')},
+      HSC:{major:v('hsc_major'),inst:v('hsc_inst'),res:v('hsc_res'),yr:v('hsc_yr')},
+      UG:{deg:v('ug_deg'),major:v('ug_major'),inst:v('ug_inst'),yr:v('ug_yr'),res:v('ug_res'),dur:v('ug_dur')},
+      MS:{deg:v('ms_deg'),major:v('ms_major'),inst:v('ms_inst'),yr:v('ms_yr'),res:v('ms_res'),dur:v('ms_dur')}
+    },
+    personal:{father:v('p_father'),mother:v('p_mother'),dob:v('p_dob'),gender:v('p_gender'),marital:v('p_marital'),nat:v('p_nat'),rel:v('p_rel'),nid:v('p_nid'),pass:v('p_pass'),paddr:v('p_paddr'),blood:v('p_blood')},
+    trains:trains.map(id=>({id,title:v('tr_title_'+id),topic:v('tr_topic_'+id),inst:v('tr_inst_'+id),country:v('tr_country_'+id),loc:v('tr_loc_'+id),yr:v('tr_yr_'+id),dur:v('tr_dur_'+id)})),
+    exps:exps.map(id=>({id,pos:v('ex_pos_'+id),proj:v('ex_proj_'+id),org:v('ex_org_'+id),dur:v('ex_dur_'+id)})),
+    langs:langs.map(id=>({id,lang:v('ln_lang_'+id),read:g('ln_read_'+id)?.value||'High',write:g('ln_write_'+id)?.value||'High',speak:g('ln_speak_'+id)?.value||'High'})),
+    refs:refs.map(id=>({id,name:v('rf_name_'+id),rel:v('rf_rel_'+id),desig:v('rf_desig_'+id),org:v('rf_org_'+id),mob:v('rf_mob_'+id),addr:v('rf_addr_'+id)})),
+    palette:{
+      primary:getComputedStyle(document.documentElement).getPropertyValue('--cv-primary').trim(),
+      a1:getComputedStyle(document.documentElement).getPropertyValue('--cv-accent1').trim(),
+      a2:getComputedStyle(document.documentElement).getPropertyValue('--cv-accent2').trim(),
+      a3:getComputedStyle(document.documentElement).getPropertyValue('--cv-accent3').trim(),
+      even:getComputedStyle(document.documentElement).getPropertyValue('--cv-row-even').trim(),
+      ref:getComputedStyle(document.documentElement).getPropertyValue('--cv-ref-bg').trim(),
+      body:getComputedStyle(document.documentElement).getPropertyValue('--cv-body-text').trim(),
+      bdr:getComputedStyle(document.documentElement).getPropertyValue('--cv-border-light').trim(),
+    }
+  };
+}
+
+function doSave() {
+  try {
+    const data=collectAll();
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=(v('iName')||'my_cv').replace(/\s+/g,'_')+'_data.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+    toast('✓ JSON ফাইল ডাউনলোড হয়েছে! রেখে দিন।','ok');
+  } catch(e){ toast('❌ সেভ সমস্যা: '+e.message,'err'); }
+}
+
+/* ════════════════════════════
+   PDF  — full embedded CSS
+   page-break-inside: avoid on every section
+════════════════════════════ */
+function doPrint() {
+  // Gather current color values
+  const cs = getComputedStyle(document.documentElement);
+  const cv = {
+    primary: cs.getPropertyValue('--cv-primary').trim(),
+    ptext:   cs.getPropertyValue('--cv-primary-text').trim(),
+    a1:      cs.getPropertyValue('--cv-accent1').trim(),
+    a2:      cs.getPropertyValue('--cv-accent2').trim(),
+    a3:      cs.getPropertyValue('--cv-accent3').trim(),
+    even:    cs.getPropertyValue('--cv-row-even').trim(),
+    ref:     cs.getPropertyValue('--cv-ref-bg').trim(),
+    body:    cs.getPropertyValue('--cv-body-text').trim(),
+    bdr:     cs.getPropertyValue('--cv-border-light').trim(),
+  };
+
+  const cvHTML = g('cvOut').outerHTML;
+
+  const css = `
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;
+  -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important;}
+html,body{background:#fff;font-family:'Times New Roman',Times,serif;}
+@page{size:A4 portrait;margin:10mm 12mm;}
+#cvOut{width:100%;background:#fff;font-family:'Times New Roman',Times,serif;color:${cv.body};}
+
+/* Header — never break */
+.cvh{background:${cv.primary}!important;padding:22px 28px;display:flex;align-items:center;
+  gap:20px;position:relative;overflow:hidden;page-break-inside:avoid;break-inside:avoid;}
+.cvh-bar{position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,${cv.a1},${cv.a2},${cv.a3})!important;}
+.cvh-orb{display:none;}
+#cvPhoto{width:95px;height:108px;border-radius:6px;object-fit:cover;
+  border:2px solid ${cv.a1}!important;flex-shrink:0;}
+.cvnb{flex:1;}
+#cvName{font-family:'Times New Roman',Times,serif;font-size:26px;
+  color:${cv.ptext}!important;font-weight:700;line-height:1.1;}
+.cvdiv{width:48px;height:2px;background:${cv.a1}!important;margin:7px 0 9px;border-radius:1px;}
+.cvci{font-size:11px;color:#8aaac8!important;display:flex;align-items:center;gap:6px;margin-top:3px;}
+.cvci-d{width:15px;height:15px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.3)!important;
+  display:flex;align-items:center;justify-content:center;font-size:7px;}
+
+/* Body */
+.cvb{padding:4px 28px 28px;}
+
+/* Each section: avoid break inside, keep heading with first row */
+.cvsec{margin-top:16px;page-break-inside:avoid;break-inside:avoid;}
+.cvsec-h{
+  font-family:'Times New Roman',Times,serif;
+  font-size:9px;font-weight:700;color:${cv.primary}!important;
+  letter-spacing:2px;text-transform:uppercase;
+  border-bottom:2px solid ${cv.primary}!important;
+  padding-bottom:4px;margin-bottom:10px;
+  display:flex;align-items:center;gap:7px;
+  page-break-after:avoid;break-after:avoid;
+}
+.cvsec-h::before{content:'';width:13px;height:2px;
+  background:linear-gradient(90deg,${cv.a1},${cv.a2})!important;
+  display:inline-block;flex-shrink:0;border-radius:1px;}
+
+.cvobj{font-family:'Times New Roman',Times,serif;
+  font-size:11.5px;color:${cv.body};line-height:1.85;text-align:justify;
+  page-break-inside:avoid;break-inside:avoid;}
+
+/* Tables */
+.cvtbl{width:100%;border-collapse:collapse;font-size:10.5px;page-break-inside:auto;}
+.cvtbl thead{display:table-header-group;}
+.cvtbl tr{page-break-inside:avoid;break-inside:avoid;}
+.cvtbl th{background:${cv.primary}!important;color:${cv.ptext}!important;
+  padding:6px 9px;text-align:center;font-family:'Times New Roman',Times,serif;
+  font-weight:700;font-size:8.5px;letter-spacing:.7px;text-transform:uppercase;}
+.cvtbl td{padding:5px 9px;text-align:center;border:1px solid ${cv.bdr};
+  color:${cv.body};font-size:10.5px;font-family:'Times New Roman',Times,serif;}
+.cvtbl tr:nth-child(even) td{background:${cv.even}!important;}
+
+/* Personal */
+.cvpg{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvpi{font-size:11px;color:${cv.body};display:flex;gap:4px;align-items:flex-start;
+  font-family:'Times New Roman',Times,serif;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvplbl{color:${cv.primary};font-weight:700;min-width:128px;font-size:10.5px;flex-shrink:0;}
+
+/* Reference */
+.cvrefs{display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvrcard{border:1px solid ${cv.bdr};border-left:3px solid ${cv.primary}!important;
+  border-radius:4px;padding:9px 12px;background:${cv.ref}!important;
+  page-break-inside:avoid;break-inside:avoid;}
+.cvrname{font-weight:700;font-size:11px;color:${cv.primary};font-family:'Times New Roman',Times,serif;}
+.cvrdet{font-size:10px;color:#4a5e78;margin-top:2px;font-family:'Times New Roman',Times,serif;}
+.cvhide{display:none!important;}
+`;
+
+  const w = window.open('','_blank','width=1000,height=800');
+  if (!w) { toast('❌ Popup blocked! Browser-এ popup allow করুন।','err'); return; }
+
+  w.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>${css}</style>
+<title>CV</title>
+</head>
+<body>
+${cvHTML}
+<script>
+window.onload = function(){
+  setTimeout(function(){ window.print(); }, 600);
+};
+<\/script>
+</body>
+</html>`);
+  w.document.close();
+  toast('✓ নতুন উইন্ডোতে Print → Save as PDF সিলেক্ট করুন','ok');
+}
+
+/* ── Toast ── */
+function toast(msg, type='ok') {
+  const t=g('toast'); t.textContent=msg; t.className=`toast ${type} show`;
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+/* ── INIT ── */
+buildPalette();
+applyPalette(0);
+</script>
+</body>
+</html>
